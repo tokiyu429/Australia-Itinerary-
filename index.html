@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>澳洲家庭旅行行程 (含門票預算)</title>
+   <!-- 載入 Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+       /* 使用 Inter 字體 */
+       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+       body {
+           font-family: 'Inter', sans-serif;
+           background-color: #f3f4f6;
+           touch-action: pan-y;
+       }
+       .app-header {
+           background: linear-gradient(135deg, #0f766e, #06b6d4); /* 藍綠色調 */
+       }
+       .card-shadow {
+           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+       }
+       .ticket-info {
+           background-color: #ecfdf5; /* 淺綠色背景 */
+           color: #065f46;
+           border-left: 4px solid #10b981;
+       }
+       .food-item {
+           border-left: 3px solid #f97316; /* 橘色 */
+       }
+       .phase-header {
+           background-color: #1f2937; /* 深灰色 */
+           color: #f3f4f6;
+       }
+       /* 當日重點標註 */
+       .today-border { border-color: #f59e0b; border-width: 3px; }
+   </style>
+</head>
+<body>
+
+<!-- 頂部導航欄 (App Header) -->
+<header id="header" class="app-header p-4 text-white shadow-lg sticky top-0 z-20">
+   <h1 class="text-xl font-bold tracking-tight">🇦🇺 澳洲 15 天親子旅程</h1>
+   <p id="current-phase" class="text-xs opacity-90 mt-1 font-medium"></p>
+</header>
+
+<!-- 主內容區域 -->
+<main class="p-3 pb-10 max-w-md mx-auto">
+   <div id="itinerary-container" class="space-y-4">
+       <!-- 行程卡片將由 JavaScript 渲染 -->
+   </div>
+</main>
+
+<script>
+   // JSON 行程數據 (包含天氣、活動、餐飲、門票)
+   const itineraryData = {
+       "AppTitle": "澳洲家庭 15 天精緻行程",
+       "itinerary": [
+           {
+               "Date": "12/23 (一)",
+               "Location": "台北 → 雪梨",
+               "Focus": "✈️ 啟程日",
+               "Activities": ["晚班機啟程", "機上休息"],
+               "Logistics": "---",
+               "Phase": "雪梨 Turrella",
+               "Weather": "22°C ☁️",
+               "Coffee": "---", "Breakfast": "機上", "Lunch": "機上", "Dinner": "機上",
+               "Tickets": ""
+           },
+           {
+               "Date": "12/24 (二)",
+               "Location": "Turrella",
+               "Focus": "🛬 抵達與安頓",
+               "Activities": ["中午抵達 SYD", "安頓休息調時差", "傍晚 Wolli Creek 採購"],
+               "Logistics": "⚠️ 成人避開尖峰交通",
+               "Phase": "雪梨 Turrella",
+               "Weather": "25°C ☀️",
+               "Coffee": "The Grounds (若有空)", "Breakfast": "機場簡餐", "Lunch": "Pho House", "Dinner": "Showa Teppanyaki 🍣",
+               "Tickets": ""
+           },
+           {
+               "Date": "12/25 (三)",
+               "Location": "Turrella",
+               "Focus": "🎄 聖誕節 (居家)",
+               "Activities": ["所有設施關閉", "居家休息/公園散步"],
+               "Logistics": "---",
+               "Phase": "雪梨 Turrella",
+               "Weather": "24°C 🌤️",
+               "Coffee": "---", "Breakfast": "自理", "Lunch": "Domino's (部分營業)", "Dinner": "預購熟食",
+               "Tickets": "免費 (公園)"
+           },
+           {
+               "Date": "12/26 (四)",
+               "Location": "市區 (CBD)",
+               "Focus": "🛍️ 節禮日 (購物)",
+               "Activities": ["Pitt Street Mall 購物", "QVB 參觀"],
+               "Logistics": "🎟️ 兒童 Opal 卡優惠",
+               "Phase": "雪梨 Turrella",
+               "Weather": "27°C ☀️",
+               "Coffee": "Skittle Lane", "Breakfast": "Haven Specialty", "Lunch": "Ippudo 拉麵 🍣", "Dinner": "Kobe Wagyu BBQ 🔥",
+               "Tickets": "免費 (逛街)"
+           },
+           {
+               "Date": "12/27 (五)",
+               "Location": "達令港",
+               "Focus": "🐠 動物園 & Outlet",
+               "Activities": ["達令港水族館+動物園", "Birkenhead Point Outlet"],
+               "Logistics": "建議買 Merlin 聯票",
+               "Phase": "雪梨 Turrella",
+               "Weather": "26°C 🌧️",
+               "Coffee": "Edition Coffee", "Breakfast": "Social Brew Cafe", "Lunch": "Darling Square", "Dinner": "Nick's Seafood",
+               "Tickets": "2景點通票: 成人約$50 / 4歲童約$38"
+           },
+           {
+               "Date": "12/28 (六)",
+               "Location": "邦代海灘",
+               "Focus": "🏖️ 海灘日",
+               "Activities": ["玩沙踏浪", "Icebergs 泳池拍照"],
+               "Logistics": "🎟️ 兒童 Opal 卡優惠",
+               "Phase": "雪梨 Turrella",
+               "Weather": "28°C ☀️",
+               "Coffee": "Speedos Cafe", "Breakfast": "Bills Bondi", "Lunch": "Bondi Trattoria", "Dinner": "Icebergs Dining",
+               "Tickets": "海灘免費 (泳池參觀約$10)"
+           },
+           {
+               "Date": "12/29 (日)",
+               "Location": "藍山",
+               "Focus": "⛰️ 藍山一日遊",
+               "Activities": ["Scenic World 纜車", "蘿拉小鎮 (Leura)"],
+               "Logistics": "參加 Klook 團或自搭火車",
+               "Phase": "雪梨 Turrella",
+               "Weather": "20°C ☁️",
+               "Coffee": "Anonymous Cafe", "Breakfast": "Leura Garage", "Lunch": "Sushi Bar 🍣", "Dinner": "Darley's Restaurant",
+               "Tickets": "Scenic World: 成人$61 / 4歲童$32 (或含在團費)"
+           },
+           {
+               "Date": "12/30 (一)",
+               "Location": "西區/Homebush",
+               "Focus": "🚗 租車: 動物與購物",
+               "Activities": ["費瑟戴爾野生動物園", "DFO Outlet 購物"],
+               "Logistics": "⚠️ 租車自駕日",
+               "Phase": "雪梨 Turrella",
+               "Weather": "26°C ☀️",
+               "Coffee": "The General Store", "Breakfast": "Blacktown Cafe", "Lunch": "DFO Food Court", "Dinner": "Ramen Zundo 🍣",
+               "Tickets": "Featherdale: 成人$49 / 4歲童$29"
+           },
+           {
+               "Date": "12/31 (二)",
+               "Location": "The Rocks",
+               "Focus": "🎆 跨年夜 (備戰)",
+               "Activities": ["搬家至景觀飯店", "超市採購", "房內看煙火"],
+               "Logistics": "⚠️ 道路封閉，依賴步行",
+               "Phase": "雪梨 The Rocks",
+               "Weather": "29°C ☀️",
+               "Coffee": "The Fine Food Store", "Breakfast": "The Rocks Cafe", "Lunch": "Glenmore Hotel", "Dinner": "超市/外帶 (房內)",
+               "Tickets": "無 (私人景觀房)"
+           },
+           {
+               "Date": "01/01 (三)",
+               "Location": "市區",
+               "Focus": "🎊 元旦放鬆",
+               "Activities": ["皇家植物園", "雪梨塔觀景台 (選)"],
+               "Logistics": "🎟️ 兒童 Opal 卡優惠",
+               "Phase": "雪梨 The Rocks",
+               "Weather": "24°C 🌤️",
+               "Coffee": "Caballero", "Breakfast": "Creperie Suzette", "Lunch": "Cali Press", "Dinner": "Spice Alley (街頭美食)",
+               "Tickets": "植物園免費 / 雪梨塔(選): 成人$33/童$24"
+           },
+           {
+               "Date": "01/02 (四)",
+               "Location": "漁市場/曼利",
+               "Focus": "🦞 海鮮與渡輪",
+               "Activities": ["雪梨漁市場大餐", "搭渡輪去曼利海灘"],
+               "Logistics": "利用渡輪往返",
+               "Phase": "雪梨 The Rocks",
+               "Weather": "25°C ☁️",
+               "Coffee": "Showbox (Manly)", "Breakfast": "La Belle Vie", "Lunch": "漁市場海鮮", "Dinner": "Manly Wharf Hotel",
+               "Tickets": "免費 (餐飲自費)"
+           },
+           {
+               "Date": "01/03 (五)",
+               "Location": "雪梨 → 墨爾本",
+               "Focus": "✈️ 移動與圖書館",
+               "Activities": ["飛往墨爾本", "維多利亞州立圖書館"],
+               "Logistics": "墨爾本市區免費電車",
+               "Phase": "墨爾本 CBD",
+               "Weather": "20°C ☁️",
+               "Coffee": "Brother Baba Budan", "Breakfast": "飯店簡餐", "Lunch": "機上/機場", "Dinner": "Shujinko Ramen 🍣",
+               "Tickets": "圖書館免費"
+           },
+           {
+               "Date": "01/04 (六)",
+               "Location": "墨爾本郊區",
+               "Focus": "🚂 蒸汽火車日",
+               "Activities": ["普芬比利蒸汽火車", "Grazeland 餐車樂園"],
+               "Logistics": "搭火車至 Belgrave",
+               "Phase": "墨爾本 CBD",
+               "Weather": "19°C 🌧️",
+               "Coffee": "General Food Store", "Breakfast": "Seven Seeds", "Lunch": "Emerald 鎮輕食", "Dinner": "Grazeland 🔥",
+               "Tickets": "火車: 成人$64/童$32 | Grazeland: 成人$4/童免費"
+           },
+           {
+               "Date": "01/05 (日)",
+               "Location": "墨爾本",
+               "Focus": "🧱 樂高與購物",
+               "Activities": ["維多利亞市場 (小吃)", "LEGOLAND", "Chadstone 購物"],
+               "Logistics": "Chadstone 免費接駁車",
+               "Phase": "墨爾本 CBD",
+               "Weather": "21°C 🌤️",
+               "Coffee": "Axil Coffee", "Breakfast": "Market Lane/甜甜圈", "Lunch": "市場小吃", "Dinner": "BBQ King 🔥",
+               "Tickets": "LEGOLAND: 成人/童 皆約$36 (線上約$29)"
+           },
+           {
+               "Date": "01/06 (一)",
+               "Location": "墨爾本 → 雪梨",
+               "Focus": "🏙️ 博物館與返程",
+               "Activities": ["墨爾本博物館/Scienceworks", "飛回雪梨 (住機場飯店)"],
+               "Logistics": "兒童博物館免費",
+               "Phase": "雪梨 機場飯店",
+               "Weather": "23°C ☀️",
+               "Coffee": "Seven Seeds", "Breakfast": "Pidapipó (冰淇淋)", "Lunch": "Lygon St Pizza", "Dinner": "Wagamama 🍣",
+               "Tickets": "博物館: 成人$15 / 16歲以下免費"
+           },
+           {
+               "Date": "01/07 (二)",
+               "Location": "SYD → 台北",
+               "Focus": "👋 離境日",
+               "Activities": ["飯店全日休息", "前往機場搭機"],
+               "Logistics": "---",
+               "Phase": "雪梨 機場飯店",
+               "Weather": "25°C ☀️",
+               "Coffee": "---", "Breakfast": "飯店早餐", "Lunch": "Mascot Cafe", "Dinner": "機上",
+               "Tickets": ""
+           }
+       ]
+   };
+
+   const container = document.getElementById('itinerary-container');
+   let lastPhase = '';
+   
+   // 取得今天的日期 (格式 MM/DD)
+   const getTodayDate = () => {
+       const d = new Date();
+       const month = String(d.getMonth() + 1).padStart(2, '0');
+       const day = String(d.getDate()).padStart(2, '0');
+       return `${month}/${day}`;
+   };
+   const todayDate = getTodayDate();
+
+   // 渲染行程卡片
+   itineraryData.itinerary.forEach(day => {
+       // 1. 檢查並插入階段標題
+       if (day.Phase !== lastPhase) {
+           const phaseHeader = document.createElement('div');
+           phaseHeader.className = 'phase-header text-sm font-bold py-2 px-4 mt-6 rounded-full shadow-sm inline-block mb-2 tracking-wide uppercase';
+           phaseHeader.textContent = `${day.Phase}`;
+           // 讓標題置中容器
+           const headerContainer = document.createElement('div');
+           headerContainer.className = 'flex justify-center sticky top-20 z-10'; // Sticky effect
+           headerContainer.appendChild(phaseHeader);
+           container.appendChild(headerContainer);
+           lastPhase = day.Phase;
+       }
+
+       // 2. 創建卡片
+       const card = document.createElement('div');
+       const dayOnlyDate = day.Date.substring(0, 5);
+       const isToday = dayOnlyDate === todayDate;
+       
+       card.className = `bg-white rounded-2xl card-shadow overflow-hidden transition-all duration-300 ${isToday ? 'border-l-8 border-yellow-400 ring-2 ring-yellow-200' : 'border border-gray-100 hover:shadow-md'}`;
+
+       // 3. 創建標題區 (Header)
+       const header = document.createElement('div');
+       header.className = `p-4 flex justify-between items-center cursor-pointer select-none active:bg-gray-50`;
+       
+       // 天氣圖標簡化邏輯
+       let weatherIcon = '🌤️';
+       if (day.Weather.includes('雨')) weatherIcon = '🌧️';
+       else if (day.Weather.includes('晴')) weatherIcon = '☀️';
+       else if (day.Weather.includes('雲')) weatherIcon = '☁️';
+
+       const headerContent = `
+           <div class="flex items-center w-full">
+               <div class="flex-shrink-0 mr-4 text-center bg-gray-50 rounded-xl p-2 w-16 h-16 flex flex-col justify-center">
+                   <span class="text-xs font-bold text-gray-400 uppercase block">${day.Date.split('(')[1].replace(')', '')}</span>
+                   <span class="text-xl font-black text-gray-800 leading-none">${day.Date.split('/')[1].split(' ')[0]}</span>
+               </div>
+               <div class="flex-grow min-w-0">
+                   <div class="flex items-center mb-1">
+                       <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 mr-2 truncate max-w-[100px]">${day.Location}</span>
+                       <span class="text-xs text-gray-400 flex items-center">${day.Weather}</span>
+                   </div>
+                   <h3 class="text-lg font-bold text-gray-800 leading-tight truncate">${day.Focus}</h3>
+               </div>
+               <div class="ml-2 text-gray-300">
+                   <svg class="w-6 h-6 transform transition-transform duration-300 arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+               </div>
+           </div>
+       `;
+       header.innerHTML = headerContent;
+       card.appendChild(header);
+
+       // 4. 創建內容區 (Content)
+       const content = document.createElement('div');
+       content.className = 'px-4 pb-5 hidden content space-y-4';
+       
+       // --- 門票區塊 (如果有) ---
+       if (day.Tickets) {
+           const ticketDiv = document.createElement('div');
+           ticketDiv.className = 'ticket-info p-3 rounded-xl text-sm flex items-start shadow-sm';
+           ticketDiv.innerHTML = `
+               <span class="text-xl mr-2">🎟️</span>
+               <div>
+                   <p class="font-bold text-green-800 mb-0.5">門票預算</p>
+                   <p class="text-green-700 font-medium">${day.Tickets}</p>
+               </div>
+           `;
+           content.appendChild(ticketDiv);
+       }
+
+       // --- 活動列表 ---
+       const activitiesSection = document.createElement('div');
+       activitiesSection.className = 'pt-1';
+       let activitiesHtml = `<ul class="space-y-3 relative pl-2">
+           <div class="absolute left-[5px] top-2 bottom-2 w-0.5 bg-gray-100"></div>`; // 連接線
+       
+       day.Activities.forEach(activity => {
+           activitiesHtml += `
+               <li class="text-sm text-gray-700 flex items-start relative z-10">
+                   <span class="w-3 h-3 rounded-full bg-blue-400 mt-1.5 mr-3 border-2 border-white ring-1 ring-blue-100 flex-shrink-0"></span>
+                   <span class="leading-relaxed">${activity}</span>
+               </li>`;
+       });
+       activitiesHtml += `</ul>`;
+       
+       // 物流/提醒
+       if (day.Logistics && day.Logistics !== '---') {
+           activitiesHtml += `
+               <div class="mt-3 ml-6 bg-yellow-50 text-yellow-800 text-xs p-2 rounded-md border border-yellow-100 flex items-start">
+                   <span class="mr-1.5 text-base">💡</span>
+                   <span>${day.Logistics}</span>
+               </div>`;
+       }
+       activitiesSection.innerHTML = activitiesHtml;
+       content.appendChild(activitiesSection);
+
+       // --- 美食地圖 ---
+       const foodSection = document.createElement('div');
+       foodSection.className = 'pt-2 grid grid-cols-1 gap-2';
+       
+       const createFoodCard = (label, value, icon, colorClass) => {
+           if (!value || value === '---' || value.includes('機上')) return '';
+           // 處理多選項 (以 / 分隔)
+           const options = value.split(' / ').map((opt, idx) => {
+               const isMain = idx === 0;
+               return `<span class="${isMain ? 'font-semibold text-gray-800' : 'text-gray-500 text-xs block mt-0.5'}">${isMain ? '' : '或 '}${opt}</span>`;
+           }).join('');
+
+           return `
+               <div class="flex items-start bg-gray-50 p-3 rounded-xl border border-gray-100">
+                   <span class="text-xl mr-3 ${colorClass}">${icon}</span>
+                   <div class="flex-grow">
+                       <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">${label}</p>
+                       <div class="text-sm leading-snug">${options}</div>
+                   </div>
+               </div>
+           `;
+       };
+
+       foodSection.innerHTML += createFoodCard('Coffee', day.Coffee, '☕', 'text-amber-700');
+       // 合併三餐，節省空間，若有內容才顯示
+       if (day.Breakfast && !day.Breakfast.includes('機上')) foodSection.innerHTML += createFoodCard('Breakfast', day.Breakfast, '🥐', 'text-orange-500');
+       if (day.Lunch && !day.Lunch.includes('機上')) foodSection.innerHTML += createFoodCard('Lunch', day.Lunch, '🥪', 'text-green-600');
+       if (day.Dinner && !day.Dinner.includes('機上')) foodSection.innerHTML += createFoodCard('Dinner', day.Dinner, '🍽️', 'text-red-600');
+
+       content.appendChild(foodSection);
+       card.appendChild(content);
+       container.appendChild(card);
+       
+       // 5. 點擊展開邏輯
+       header.addEventListener('click', () => {
+           const isExpanded = !content.classList.contains('hidden');
+           
+           // 收起其他
+           document.querySelectorAll('.content').forEach(el => {
+               if (!el.classList.contains('hidden') && el !== content) {
+                   el.classList.add('hidden');
+                   el.previousElementSibling.querySelector('.arrow').classList.remove('rotate-180');
+               }
+           });
+
+           // 切換當前
+           content.classList.toggle('hidden');
+           header.querySelector('.arrow').classList.toggle('rotate-180');
+
+           // 滾動定位
+           if (!isExpanded) {
+               setTimeout(() => {
+                   const headerOffset = 80; // 避開 sticky header
+                   const elementPosition = card.getBoundingClientRect().top;
+                   const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                   window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+               }, 150);
+           }
+       });
+   });
+
+   // 設置頂部階段顯示
+   document.getElementById('current-phase').textContent = `目前階段：${itineraryData.itinerary[0].Phase}`;
+</script>
+
+</body>
+</html>
